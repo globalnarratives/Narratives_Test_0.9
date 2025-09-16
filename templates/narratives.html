@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}New Narrative - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create New Narrative</h1>
+    <a href="/narratives" class="btn">Back to Narratives</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" name="name" required placeholder="Enter narrative name">
+        </div>
+
+        <div class="form-group">
+            <label for="code">Code *</label>
+            <input type="text" id="code" name="code" required placeholder="e.g., N.NAM.ECO.001" pattern="N.[A-Z]{3}\.[A-Z]{3}\.[0-9]{3}">
+            <small>Format: N.REGION.TYPE.NUMBER (e.g., N.NAM.ECO.001)</small>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="region">Region *</label>
+                <select id="region" name="region" required>
+                    <option value="">Select Region</option>
+                    <option value="NAM">North America (NAM)</option>
+                    <option value="SAM">South America (SAM)</option>
+                    <option value="WEU">Western Europe (WEU)</option>
+                    <option value="EEU">Eastern Europe (EEU)</option>
+                    <option value="NEA">Northeast Asia (NEA)</option>
+                    <option value="SEA">Southeast Asia (SEA)</option>
+                    <option value="SAS">South & Central Asia (SAS)</option>
+                    <option value="MEA">Middle East & North Africa (MEA)</option>
+                    <option value="SSA">Sub Saharan Africa (SSA)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="type">Type *</label>
+                <select id="type" name="type" required>
+                    <option value="">Select Type</option>
+                    <option value="POL">Political (POL)</option>
+                    <option value="ECO">Economic (ECO)</option>
+                    <option value="SOC">Social (SOC)</option>                    
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="objective_category_tier1">Primary Category *</label>
+            <input type="text" id="objective_category_tier1" name="objective_category_tier1" required placeholder="e.g., Monetary Policy">
+        </div>
+
+        <div class="form-group">
+            <label for="objective_category_tier2">Secondary Category</label>
+            <input type="text" id="objective_category_tier2" name="objective_category_tier2" placeholder="e.g., Interest Rate Management">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Detailed description of the narrative..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="date_started">Start Date</label>
+            <input type="date" id="date_started" name="date_started">
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-success">Create Narrative</button>
+            <a href="/narratives" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Auto-populate code field based on region and type selection
+document.getElementById('region').addEventListener('change', updateCode);
+document.getElementById('type').addEventListener('change', updateCode);
+
+function updateCode() {
+    const region = document.getElementById('region').value;
+    const type = document.getElementById('type').value;
+    const codeField = document.getElementById('code');
+    
+    if (region && type) {
+        // Generate a simple sequential number (in real app, this would check for existing codes)
+        const number = '001';
+        codeField.value = `N.${region}.${type}.${number}`;
+    }
+}
+</script>
+{% endblock %}

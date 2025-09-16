@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raw Events - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Raw Events Processing</h1>
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('list_narratives') }}">Narratives</a>
+                <a href="{{ url_for('list_actors') }}">Actors</a>
+                <a href="{{ url_for('list_institutions') }}">Institutions</a>
+                <a href="{{ url_for('list_events') }}">Events</a>
+                <a href="{{ url_for('import_page') }}">Import</a>
+                <a href="{{ url_for('list_raw_events') }}" class="active">Raw Events</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="page-header">
+                <h2>Imported Events Awaiting Processing</h2>
+                <p>Review and assign imported events to narratives and actors</p>
+            </div>
+
+            {% if raw_events %}
+                <div class="events-grid">
+                    <div class="grid-header">
+                        <div>Date</div>
+                        <div>Headline</div>
+                        <div>Source</div>
+                        <div>Status</div>
+                        <div>Batch</div>
+                        <div>Actions</div>
+                    </div>
+                    
+                    {% for event in raw_events %}
+                    <div class="grid-row">
+                        <div class="date">{{ event.date_occurred.strftime('%Y-%m-%d') }}</div>
+                        <div class="headline">
+                            <strong>{{ event.headline[:80] }}{% if event.headline|length > 80 %}...{% endif %}</strong>
+                            {% if event.description %}
+                                <br><small>{{ event.description[:120] }}{% if event.description|length > 120 %}...{% endif %}</small>
+                            {% endif %}
+                        </div>
+                        <div class="source">{{ event.source }}</div>
+                        <div class="status status-{{ event.processing_status }}">
+                            {{ event.processing_status.title() }}
+                        </div>
+                        <div class="batch">
+                            {% if event.import_batch %}
+                                <small>{{ event.import_batch.replace('batch_', '') }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="actions">
+                            <a href="{{ url_for('view_raw_event', id=event.id) }}" class="btn btn-primary">Process</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No Raw Events</h3>
+                    <p>No imported events found. <a href="{{ url_for('import_page') }}">Import some events</a> to get started.</p>
+                </div>
+            {% endif %}
+
+            {% if raw_events %}
+            <div class="admin-actions" style="margin-bottom: 1rem;">
+                <form action="{{ url_for('clear_raw_events') }}" method="POST" 
+                    onsubmit="return confirm('Are you sure you want to delete all raw events? This cannot be undone.')">
+                <button type="submit" class="btn btn-danger">Clear All Raw Events</button>
+            </form>
+            </div>
+            {% endif %}
+
+        </main>
+    </div>
+
+
+</body>
+</html>

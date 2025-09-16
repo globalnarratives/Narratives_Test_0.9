@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Institutions - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Institutions</h1>
+    <a href="/institution/new" class="btn btn-success">New Institution</a>
+</div>
+
+{% if institutions %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Affiliated Actors</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for institution in institutions %}
+            <tr>
+                <td><strong>{{ institution.name }}</strong></td>
+                <td>{{ (institution.description[:100] + '...') if institution.description and institution.description|length > 100 else (institution.description or '-') }}</td>
+                <td>{{ institution.actors|length }}</td>
+                <td>{{ institution.date_created.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <a href="/institution/{{ institution.id }}" class="btn btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p>No institutions found. <a href="/institution/new">Create your first institution</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ institution.name }} - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ institution.name }}</h1>
+    <a href="/institutions" class="btn">Back to Institutions</a>
+</div>
+
+<div class="card">
+    <h2>Institution Information</h2>
+    <table class="info-table">
+        <tr>
+            <td class="info-table-header">Name:</td>
+            <td class="info-table-cell">{{ institution.name }}</td>
+        </tr>
+        {% if institution.description %}
+        <tr>
+            <td class="info-table-header">Description:</td>
+            <td class="info-table-cell">{{ institution.description }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td class="info-table-header">Affiliated Actors:</td>
+            <td class="info-table-cell">{{ institution.actors|length }}</td>
+        </tr>
+        <tr>
+            <td class="info-table-header">Created:</td>
+            <td class="info-table-cell">{{ institution.date_created.strftime('%Y-%m-%d') }}</td>
+        </tr>
+    </table>
+</div>
+
+{% if institution.actors %}
+<div class="card">
+    <h2>Affiliated Actors ({{ institution.actors|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name (Last, First)</th>
+                <th>Title</th>
+                <th>Narratives</th>
+                <th>Events</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for actor in institution.actors|sort(attribute='last_name') %}
+            <tr>
+                <td><strong>{{ actor.full_name }}</strong></td>
+                <td>{{ actor.title or '-' }}</td>
+                <td>{{ actor.narratives|length }}</td>
+                <td>{{ actor.events|length }}</td>
+                <td>
+                    <a href="/narrative/{{ narrative.id }}" class="btn btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Institution Activity Summary</h2>
+    {% set total_narratives = institution.actors|map(attribute='narratives')|sum(start=[])|list|unique|list %}
+    {% set total_events = institution.actors|map(attribute='events')|sum(start=[])|list|unique|list %}
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ institution.actors|length }}</div>
+            <div>Affiliated Actors</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_narratives|length }}</div>
+            <div>Related Narratives</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_events|length }}</div>
+            <div>Related Events</div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <p>This institution has no affiliated actors yet. <a href="/actor/new">Add an actor</a> and select this institution as their affiliation.</p>
+</div>
+{% endif %}
+{% endblock %}

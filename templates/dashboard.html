@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.narrative_count }}</div>
+        <div>Narratives</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.actor_count }}</div>
+        <div>Actors</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.institution_count }}</div>
+        <div>Institutions</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.event_count }}</div>
+        <div>Events</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Narratives</h2>
+    {% if narratives %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Region</th>
+                    <th>Type</th>
+                    <th>Events</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for narrative in narratives %}
+                <tr>
+                    <td><strong>{{ narrative.code }}</strong></td>
+                    <td>{{ narrative.name }}</td>
+                    <td>{{ narrative.region }}</td>
+                    <td>{{ narrative.type }}</td>
+                    <td>{{ narrative.event_count }}</td>
+                    <td>{{ narrative.date_created.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <a href="/narrative/{{ narrative.id }}" class="btn btn-small">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No narratives found. <a href="/narrative/new">Create your first narrative</a>.</p>
+    {% endif %}
+</div>
+
+<div class="page-header">
+    <h2>Quick Actions</h2>
+</div>
+<div class ="quick-actions-grid">
+    <a href="/narrative/new" class="btn btn-success">New Narrative</a>
+    <a href="/actor/new" class="btn btn-success">New Actor</a>
+    <a href="/institution/new" class="btn btn-success">New Institution</a>
+    <a href="/event/new" class="btn btn-success">New Event</a>
+</div>
+{% endblock %}

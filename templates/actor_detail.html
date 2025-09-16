@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}{{ actor.full_name }} - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ actor.full_name }}</h1>
+    <a href="/actors" class="btn">Back to Actors</a>
+</div>
+
+<div class="card">
+    <h2>Actor Information</h2>
+    <table class="info-table">
+        <tr>
+            <td class="info-table-header">Name:</td>
+            <td class="info-table-cell">{{ actor.full_name }}</td>
+        </tr>
+        {% if actor.title %}
+        <tr>
+            <td class="info-table-header">Title:</td>
+            <td class="info-table-cell">{{ actor.title }}</td>
+        </tr>
+        {% endif %}
+        {% if actor.affiliation %}
+        <tr>
+            <td class="info-table-header">Affiliation:</td>
+            <td class="info-table-cell">
+                <a href="/institution/{{ actor.affiliation.id }}">{{ actor.affiliation.name }}</a>
+            </td>
+        </tr>
+        {% endif %}
+        {% if actor.description %}
+        <tr>
+            <td class="info-table-header">Description:</td>
+            <td class="info-table-cell">{{ actor.description }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td class="info-table-header">Created:</td>
+            <td class="info-table-cell">{{ actor.date_created.strftime('%Y-%m-%d') }}</td>
+        </tr>
+    </table>
+</div>
+
+{% if actor.narratives %}
+<div class="card">
+    <h2>Principal Actor in Narratives ({{ actor.narratives|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Region</th>
+                <th>Core Type</th>
+                <th>Events</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for narrative in actor.narratives %}
+            <tr>
+                <td><strong>{{ narrative.code }}</strong></td>
+                <td>{{ narrative.name }}</td>
+                <td>{{ narrative.region }}</td>
+                <td>{{ narrative.type }}</td>
+                <td>{{ narrative.event_count }}</td>
+                <td>
+                    <a href="/narrative/{{ narrative.id }}" class="btn btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if actor.events %}
+<div class="card">
+    <h2>Involved in Events ({{ actor.events|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Headline</th>
+                <th>Core Action</th>
+                <th>Narratives</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in actor.events %}
+            <tr>
+                <td>{{ event.date_occurred.strftime('%Y-%m-%d') }}</td>
+                <td>{{ event.headline }}</td>
+                <td>{{ event.core_action }}</td>
+                <td>{{ event.narratives|length }}</td>
+                <td>
+                    <a href="/event/{{ event.id }}" class="btn btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if not actor.narratives and not actor.events %}
+<div class="card">
+    <p>This actor is not currently associated with any narratives or events.</p>
+</div>
+{% endif %}
+{% endblock %}

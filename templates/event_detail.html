@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Event Details</h1>
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('list_narratives') }}">Narratives</a>
+                <a href="{{ url_for('list_actors') }}">Actors</a>
+                <a href="{{ url_for('list_institutions') }}">Institutions</a>
+                <a href="{{ url_for('list_events') }}">Events</a>
+                <a href="{{ url_for('import_page') }}">Import</a>
+                <a href="{{ url_for('list_raw_events') }}">Raw Events</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="page-header">
+                <h2>Event Information</h2>
+                <div class="breadcrumb">
+                    <a href="{{ url_for('list_events') }}">Events</a> > Event Details
+                </div>
+            </div>
+
+            <div class="event-detail-card">
+                <div class="event-meta-header">
+                    <div class="event-dates">
+                        <div class="occurred-date">{{ event.date_occurred.strftime('%d%m%Y') }}</div>
+                        {% if raw_event and raw_event.import_batch %}
+                        <div class="batch-info">{{ raw_event.import_batch.replace('batch_', '') }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="event-main-content">
+                    <h3 class="event-title">{{ event.headline }}</h3>
+                    
+                    {% if event.description %}
+                    <div class="event-description-full">
+                        <p>{{ event.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="core-action-display">
+                        <strong>Core Action:</strong> {{ event.core_action }}
+                    </div>
+
+                    {% if event.source_url %}
+                    <div class="event-source">
+                        <label>Source:</label>
+                        <a href="{{ event.source_url }}" target="_blank" rel="noopener">{{ event.source_url }}</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="assignment-details">
+                    <div class="assignment-section">
+                        <h4>Actors</h4>
+                        {% if event.actors %}
+                        <div class="actor-list">
+                            {% for actor in event.actors %}
+                            <div class="actor-item">
+                                <div class="actor-name">
+                                    <strong><a href="{{ url_for('view_actor', id=actor.id) }}">{{ actor.last_name.upper() }}, {{ actor.first_name }}</a> - {{ actor.affiliation.name if actor.affiliation else 'No affiliation' }}</strong>
+                                </div>
+                                {% if actor.title %}
+                                <div class="actor-title">{{ actor.title }}</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="no-assignments">No actors assigned to this event.</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="assignment-section">
+                        <h4>Narratives</h4>
+                        {% if event.narratives %}
+                        <div class="narrative-list">
+                            {% for narrative in event.narratives %}
+                            <div class="narrative-item">
+                                <div class="narrative-code">{{ narrative.code }}</div>
+                                <div class="narrative-info">
+                                    <strong><a href="{{ url_for('view_narrative', id=narrative.id) }}">{{ narrative.name }}</a></strong>
+                                    <p>{{ narrative.description }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="no-assignments">No narratives assigned to this event.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if event.raw_event %}
+                <div class="audit-trail">
+                    <h4>Processing History</h4>
+                    <div class="audit-info">
+                        <p><strong>Import Batch:</strong> {{ event.raw_event.import_batch.replace('batch_', '') if event.raw_event.import_batch }}</p>
+                        <p><strong>Processed:</strong> {{ event.raw_event.date_processed.strftime('%d %b %Y at %H:%M') if event.raw_event.date_processed }}</p>
+                        {% if event.raw_event.notes %}
+                        <p><strong>Processing Notes:</strong> {{ event.raw_event.notes }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="event-actions">
+                    <a href="{{ url_for('list_events') }}" class="btn btn-secondary">Back to Events</a>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

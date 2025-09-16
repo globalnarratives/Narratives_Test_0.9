@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Global Narratives Events</h1>
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('list_narratives') }}">Narratives</a>
+                <a href="{{ url_for('list_actors') }}">Actors</a>
+                <a href="{{ url_for('list_institutions') }}">Institutions</a>
+                <a href="{{ url_for('list_events') }}" class="active">Events</a>
+                <a href="{{ url_for('import_page') }}">Import</a>
+                <a href="{{ url_for('list_raw_events') }}">Raw Events</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="page-header">
+                <h2>Processed Events</h2>
+                <p>Finalized events assigned to narratives and actors</p>
+            </div>
+
+            {% if events %}
+                <div class="events-list">
+                    {% for event in events %}
+                    <div class="event-card">
+                        <div class="event-header">
+                            <div class="event-date">{{ event.date_occurred.strftime('%d %b %Y') }}</div>
+                            <div class="event-created">Added {{ event.date_created.strftime('%d %b') }}</div>
+                        </div>
+                        
+                        <div class="event-content">
+                            <h3 class="event-headline">{{ event.headline }}</h3>
+                            <div class="event-core-action">{{ event.core_action }}</div>
+                            
+                            {% if event.description %}
+                            <p class="event-description">
+                                {{ event.description[:200] }}{% if event.description|length > 200 %}...{% endif %}
+                            </p>
+                            {% endif %}
+                        </div>
+
+                        <div class="event-assignments">
+                            <div class="assignment-group">
+                                <label>Narratives:</label>
+                                <div class="assignment-items">
+                                    {% if event.narratives %}
+                                        {% for narrative in event.narratives %}
+                                        <span class="narrative-tag">{{ narrative.code }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="no-assignment">None assigned</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="assignment-group">
+                                <label>Actors:</label>
+                                <div class="assignment-items">
+                                    {% if event.actors %}
+                                        {% for actor in event.actors %}
+                                        <span class="actor-tag">{{ actor.last_name.upper() }}, {{ actor.first_name }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="no-assignment">None assigned</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="event-actions">
+                            <a href="{{ url_for('view_event', id=event.id) }}" class="btn btn-sm">View Details</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No Events Yet</h3>
+                    <p>No processed events found. <a href="{{ url_for('list_raw_events') }}">Process some raw events</a> to get started.</p>
+                </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
+</html>

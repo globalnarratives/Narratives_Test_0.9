@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Actors - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Actors</h1>
+    <a href="/actor/new" class="btn btn-success">New Actor</a>
+</div>
+
+{% if actors %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Name (Last, First)</th>
+                <th>Title</th>
+                <th>Affiliation</th>
+                <th>Narratives</th>
+                <th>Events</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for actor in actors %}
+            <tr>
+                <td><strong>{{ actor.full_name }}</strong></td>
+                <td>{{ actor.title or '-' }}</td>
+                <td>{{ actor.affiliation.name if actor.affiliation else 'None' }}</td>
+                <td>{{ actor.narratives|length }}</td>
+                <td>{{ actor.events|length }}</td>
+                <td>{{ actor.date_created.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <a href="/actor/{{ actor.id }}" class="btn btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p>No actors found. <a href="/actor/new">Create your first actor</a>.</p>
+</div>
+{% endif %}
+{% endblock %}

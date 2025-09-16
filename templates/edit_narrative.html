@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ narrative.name }} - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Edit Narrative: {{ narrative.code }}</h1>
+    <a href="/narrative/{{ narrative.id }}" class="btn">Back to Narrative</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Name *</label>
+            <input type="text" id="name" name="name" required placeholder="Enter narrative name" value="{{ narrative.name }}">
+        </div>
+
+        <div class="form-group">
+            <label for="code">Code *</label>
+            <input type="text" id="code" name="code" required placeholder="e.g., N.SEA.POL.001" pattern="N\.[A-Z]{3}\.[A-Z]{3}\.[0-9]{3}" value="{{ narrative.code }}">
+            <small>Format: N.REGION.TYPE.NUMBER (e.g., N.SEA.POL.001)</small>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="region">Region *</label>
+                <select id="region" name="region" required>
+                    <option value="">Select Region</option>
+                    <option value="NAM" {% if narrative.region == 'NAM' %}selected{% endif %}>North America (NAM)</option>
+                    <option value="SAM" {% if narrative.region == 'SAM' %}selected{% endif %}>South America (SAM)</option>
+                    <option value="WEU" {% if narrative.region == 'WEU' %}selected{% endif %}>Western Europe (WEU)</option>
+                    <option value="EEU" {% if narrative.region == 'EEU' %}selected{% endif %}>Eastern Europe (EEU)</option>
+                    <option value="NEA" {% if narrative.region == 'NEA' %}selected{% endif %}>Northeast Asia (NEA)</option>
+                    <option value="SEA" {% if narrative.region == 'SEA' %}selected{% endif %}>Southeast Asia (SEA)</option>
+                    <option value="SAS" {% if narrative.region == 'SAS' %}selected{% endif %}>South & Central Asia (SAS)</option>
+                    <option value="MEA" {% if narrative.region == 'MEA' %}selected{% endif %}>Middle East & North Africa (MEA)</option>
+                    <option value="SSA" {% if narrative.region == 'SSA' %}selected{% endif %}>Sub-Saharan Africa (SSA)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="type">Core Type *</label>
+                <select id="type" name="type" required>
+                    <option value="">Select Core Type</option>
+                    <option value="POL" {% if narrative.type == 'POL' %}selected{% endif %}>Political (POL)</option>
+                    <option value="SOC" {% if narrative.type == 'SOC' %}selected{% endif %}>Social (SOC)</option>
+                    <option value="ECO" {% if narrative.type == 'ECO' %}selected{% endif %}>Economic (ECO)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="objective_category_tier1">Primary Category *</label>
+            <input type="text" id="objective_category_tier1" name="objective_category_tier1" required placeholder="e.g., Monetary Policy" value="{{ narrative.objective_category_tier1 }}">
+        </div>
+
+        <div class="form-group">
+            <label for="objective_category_tier2">Secondary Category</label>
+            <input type="text" id="objective_category_tier2" name="objective_category_tier2" placeholder="e.g., Interest Rate Management" value="{{ narrative.objective_category_tier2 or '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Detailed description of the narrative...">{{ narrative.description or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="date_started">Start Date</label>
+            <input type="date" id="date_started" name="date_started" value="{{ narrative.date_started.strftime('%Y-%m-%d') if narrative.date_started else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="principal_actors">Principal Actors</label>
+            <select id="principal_actors" name="principal_actors" multiple size="8"></select>
+                {% for actor in actors %}
+                    <option value="{{ actor.id }}" {% if actor.id in narrative.principal_actors|map(attribute='id')|list %}selected{% endif %}>
+                        {{ actor.full_name }}{% if actor.title %} - {{ actor.title }}{% endif %}{% if actor.affiliation %} ({{ actor.affiliation.name }}){% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+            <small>Hold Ctrl (Windows) or Cmd (Mac) to select multiple actors. Currently selected: {{ narrative.principal_actors|length }} actors.</small>
+            {% if not actors %}
+                <small class="text-muted">No actors found. <a href="/actor/new">Create actors first</a> to assign them to narratives.</small>
+            {% endif %}
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-success">Update Narrative</button>
+            <a href="/narrative/{{ narrative.id }}" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

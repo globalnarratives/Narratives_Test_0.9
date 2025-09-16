@@ -1,0 +1,18 @@
+# Database
+*.db
+*.sqlite3
+
+# Uploads
+uploads/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env

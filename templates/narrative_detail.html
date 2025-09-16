@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}{{ narrative.code }} - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ narrative.code }} - {{ narrative.name }}</h1>
+    <div class="button-group">
+        <a href="/narrative/{{ narrative.id }}/edit" class="btn btn-success">Edit Narrative</a>
+        <a href="/narratives" class="btn">Back to Narratives</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="narrative-info-grid">
+        <div class="info-column-left">
+            <div class="info-item">
+                <span class="info-label">Primary Category:</span>
+                <span class="info-value">{{ narrative.objective_category_tier1 }}</span>
+            </div>
+            {% if narrative.objective_category_tier2 %}
+            <div class="info-item">
+                <span class="info-label">Secondary Category:</span>
+                <span class="info-value">{{ narrative.objective_category_tier2 }}</span>
+            </div>
+            {% endif %}
+            {% if narrative.description %}
+            <div class="info-item">
+                <span class="info-label">Description:</span>
+                <span class="info-value">{{ narrative.description }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="info-column-right">
+            {% if narrative.date_started %}
+            <div class="info-item">
+                <span class="info-label">Started:</span>
+                <span class="info-value">{{ narrative.date_started.strftime('%Y-%m-%d') }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <span class="info-label">Event Count:</span>
+                <span class="info-value">{{ narrative.event_count }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Created:</span>
+                <span class="info-value">{{ narrative.date_created.strftime('%Y-%m-%d') }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if narrative.principal_actors %}
+<div class="card">
+    <h2>Principal Actors ({{ narrative.principal_actors|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name (Last, First)</th>
+                <th>Title</th>
+                <th>Affiliation</th>
+                <th>Events</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for actor in narrative.principal_actors|sort(attribute='last_name') %}
+            <tr>
+                <td><strong>{{ actor.full_name }}</strong></td>
+                <td>{{ actor.title or '-' }}</td>
+                <td>{{ actor.affiliation.name if actor.affiliation else 'None' }}</td>
+                <td>{{ actor.events|length }}</td>
+                <td>
+                    <a href="/actor/{{ actor.id }}" class="btn btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if narrative.events %}
+<div class="card">
+    <h2>Events ({{ narrative.events|length }})</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Headline</th>
+                <th>Core Action</th>
+                <th>Actors Involved</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in narrative.events|sort(attribute='date_occurred', reverse=true) %}
+            <tr>
+                <td>{{ event.date_occurred.strftime('%Y-%m-%d') }}</td>
+                <td>{{ event.headline }}</td>
+                <td>{{ event.core_action }}</td>
+                <td>{{ event.actors|length }}</td>
+                <td>
+                    <a href="/event/{{ event.id }}" class="btn btn-small">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if not narrative.principal_actors and not narrative.events %}
+<div class="card">
+    <p>This narrative has no principal actors or events yet. <a href="/actor/new">Add actors</a> or <a href="/event/new">create events</a> to build out this narrative.</p>
+</div>
+{% endif %}
+
+<div class="page-header">
+    <h2>Quick Actions</h2>
+</div>
+<div class="quick-actions-grid">
+    <a href="/event/new" class="btn btn-success">Add Event to Narrative</a>
+    <a href="/actor/new" class="btn">Add New Actor</a>
+</div>
+{% endblock %}

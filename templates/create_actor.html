@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}New Actor - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create New Actor</h1>
+    <a href="/actors" class="btn">Back to Actors</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class=""form-grid">
+            <div class="form-group">
+                <label for="first_name">First Name *</label>
+                <input type="text" id="first_name" name="first_name" required placeholder="Enter first name">
+            </div>
+
+            <div class="form-group">
+                <label for="last_name">Last Name *</label>
+                <input type="text" id="last_name" name="last_name" required placeholder="Enter last name">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" placeholder="e.g., Chairman of the Board">
+        </div>
+
+        <div class="form-group">
+            <label for="institution_id">Affiliation</label>
+            <select id="institution_id" name="institution_id">
+                <option value="">No institutional affiliation</option>
+                {% for institution in institutions %}
+                    <option value="{{ institution.id }}">{{ institution.name }}</option>
+                {% endfor %}
+            </select>
+            {% if not institutions %}
+                <small class="text-muted">
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Brief description or notes about this actor..."></textarea>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-success">Create Actor</button>
+            <a href="/actors" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

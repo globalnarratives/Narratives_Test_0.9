@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process Event - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Process Raw Event</h1>
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('list_narratives') }}">Narratives</a>
+                <a href="{{ url_for('list_actors') }}">Actors</a>
+                <a href="{{ url_for('list_institutions') }}">Institutions</a>
+                <a href="{{ url_for('list_events') }}">Events</a>
+                <a href="{{ url_for('import_page') }}">Import</a>
+                <a href="{{ url_for('list_raw_events') }}">Raw Events</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="page-header">
+                <h2>Event Assignment & Processing</h2>
+                <p>Review and assign this event to narratives and actors</p>
+            </div>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="event-card">
+                <div class="event-meta">
+                    <div class="date-info">{{ raw_event.date_occurred.strftime('%Y-%m-%d') }}</div>
+                    <div class="batch-source">{{ raw_event.import_batch.replace('batch_', '') if raw_event.import_batch }} ({{ raw_event.source }})</div>
+                </div>
+                
+                <div class="event-content">
+                    <h3 class="event-headline">{{ raw_event.headline }}</h3>
+                    <p class="event-description">{{ raw_event.description }}</p>
+                    <div class="event-status">
+                        <span class="status status-{{ raw_event.processing_status }}">{{ raw_event.processing_status.title() }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <form action="{{ url_for('process_raw_event', id=raw_event.id) }}" method="POST" class="processing-form">
+                <div class="assignment-section">
+                    <h3>Event Processing</h3>
+                    
+                    <div class="form-group">
+                        <label for="core_action">Core Action:</label>
+                        <input type="text" id="core_action" name="core_action" 
+                               value="{{ raw_event.suggested_core_action or '' }}" 
+                               placeholder="Summarize the key action/development"
+                               maxlength="255" required>
+                        <small>Brief summary of what happened (required for final event)</small>
+                    </div>
+
+                    <div class="assignment-columns">
+                        <div class="assignment-column">
+                            <h4>Assign to Narratives</h4>
+                            <div class="dropdown-selector">
+                                <select id="narrative-dropdown" onchange="addNarrative()">
+                                    <option value="">Select a narrative...</option>
+                                    {% for narrative in narratives %}
+                                    <option value="{{ narrative.id }}" data-code="{{ narrative.code }}" data-name="{{ narrative.name }}">
+                                        {{ narrative.code }} - {{ narrative.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="selected-items" id="selected-narratives">
+                                <!-- Selected narratives will appear here -->
+                            </div>
+                            <div id="narrative-inputs"></div>
+                        </div>
+
+                        <div class="assignment-column">
+                            <h4>Assign Actors</h4>
+                            <div class="dropdown-selector">
+                                <select id="actor-dropdown" onchange="addActor()">
+                                    <option value="">Select an actor...</option>
+                                    {% for actor in actors|sort(attribute='last_name') %}
+                                    <option value="{{ actor.id }}" data-lastname="{{ actor.last_name }}" data-firstname="{{ actor.first_name }}" data-title="{{ actor.title or '' }}" data-affiliation="{{ actor.affiliation.name if actor.affiliation else '' }}">
+                                        {{ actor.last_name.upper() }}, {{ actor.first_name }}{% if actor.affiliation %} - {{ actor.affiliation.name }}{% endif %}{% if actor.title %} / {{ actor.title }}{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="selected-items" id="selected-actors">
+                                <!-- Selected actors will appear here -->
+                            </div>
+                            <div id="actor-inputs"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Processing Notes:</label>
+                        <textarea id="notes" name="notes" rows="3" 
+                                  placeholder="Optional notes about this event or assignment decisions">{{ raw_event.notes or '' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" name="action" value="save_draft" class="btn btn-secondary">Save as Draft</button>
+                    <button type="submit" name="action" value="create_event" class="btn btn-primary">Create Final Event</button>
+                    <a href="{{ url_for('list_raw_events') }}" class="btn">Cancel</a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        let selectedNarratives = new Set();
+        let selectedActors = new Set();
+
+        function addNarrative() {
+            const dropdown = document.getElementById('narrative-dropdown');
+            const selectedOption = dropdown.options[dropdown.selectedIndex];
+            
+            if (selectedOption.value && !selectedNarratives.has(selectedOption.value)) {
+                selectedNarratives.add(selectedOption.value);
+                
+                const container = document.getElementById('selected-narratives');
+                const item = document.createElement('div');
+                item.className = 'selected-item';
+                item.innerHTML = `
+                    <span><strong>${selectedOption.dataset.code}</strong> - ${selectedOption.dataset.name}</span>
+                    <button type="button" onclick="removeNarrative('${selectedOption.value}')" class="remove-btn">×</button>
+                `;
+                container.appendChild(item);
+                
+                // Add hidden input for form submission
+                const inputContainer = document.getElementById('narrative-inputs');
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'assigned_narratives';
+                input.value = selectedOption.value;
+                input.id = `narrative-input-${selectedOption.value}`;
+                inputContainer.appendChild(input);
+                
+                dropdown.selectedIndex = 0;
+            }
+        }
+
+        function addActor() {
+            const dropdown = document.getElementById('actor-dropdown');
+            const selectedOption = dropdown.options[dropdown.selectedIndex];
+            
+            if (selectedOption.value && !selectedActors.has(selectedOption.value)) {
+                selectedActors.add(selectedOption.value);
+                
+                const container = document.getElementById('selected-actors');
+                const item = document.createElement('div');
+                item.className = 'selected-item';
+                
+                // Format: LASTNAME, Firstname - Affiliation / Title
+                const lastName = selectedOption.dataset.lastname.toUpperCase();
+                const firstName = selectedOption.dataset.firstname;
+                const affiliation = selectedOption.dataset.affiliation;
+                const title = selectedOption.dataset.title;
+                
+                let displayText = `${lastName}, ${firstName}`;
+                if (affiliation) displayText += ` - ${affiliation}`;
+                if (title) displayText += ` / ${title}`;
+                
+                item.innerHTML = `
+                    <span><strong>${displayText}</strong></span>
+                    <button type="button" onclick="removeActor('${selectedOption.value}')" class="remove-btn">×</button>
+                `;
+                container.appendChild(item);
+                
+                // Add hidden input for form submission
+                const inputContainer = document.getElementById('actor-inputs');
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'assigned_actors';
+                input.value = selectedOption.value;
+                input.id = `actor-input-${selectedOption.value}`;
+                inputContainer.appendChild(input);
+                
+                dropdown.selectedIndex = 0;
+            }
+        }
+
+        function removeNarrative(id) {
+            selectedNarratives.delete(id);
+            document.querySelector(`#selected-narratives .selected-item:has([onclick="removeNarrative('${id}')"])`).remove();
+            document.getElementById(`narrative-input-${id}`).remove();
+        }
+
+        function removeActor(id) {
+            selectedActors.delete(id);
+            document.querySelector(`#selected-actors .selected-item:has([onclick="removeActor('${id}')"])`).remove();
+            document.getElementById(`actor-input-${id}`).remove();
+        }
+    </script>
+
+    <style>
+        .event-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .assignment-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .assignment-column h4 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .dropdown-selector select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .selected-items {
+            min-height: 100px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 0.5rem;
+            background: #f9f9f9;
+        }
+
+        .selected-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</body>
+</html>

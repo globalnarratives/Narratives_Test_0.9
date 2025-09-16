@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Events - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Raw Events Processing</h1>
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('list_narratives') }}">Narratives</a>
+                <a href="{{ url_for('list_actors') }}">Actors</a>
+                <a href="{{ url_for('list_institutions') }}">Institutions</a>
+                <a href="{{ url_for('list_events') }}">Events</a>
+                <a href="{{ url_for('import_page') }}" class="active">Import</a>
+                <a href="{{ url_for('list_raw_events') }}">Raw Events</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="page-header">
+                <h2>Import Events from Excel</h2>
+                <p>Upload and process raw event data from external sources</p>
+            </div>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="import-section">
+                <h3>Excel File Import</h3>
+                <div class="import-info">
+                    <p><strong>Expected file:</strong> uploads/events.xlsx</p>
+                    <p><strong>Required columns:</strong> Date, Headline, Description, Source</p>
+                    <p>The system will automatically process the Excel file and create raw events for review.</p>
+                </div>
+
+                <form action="{{ url_for('import_excel') }}" method="POST" class="import-form">
+                    <div class="form-group">
+                        <label>Import Process:</label>
+                        <ul>
+                            <li>Reads events from uploads/events.xlsx</li>
+                            <li>Creates raw event records for processing</li>
+                            <li>Generates batch ID for tracking</li>
+                            <li>Events will be available for narrative assignment</li>
+                        </ul>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Import Excel File</button>
+                </form>
+            </div>
+
+            {% if pending_count > 0 %}
+            <div class="status-section">
+                <h3>Current Status</h3>
+                <p>There are <strong>{{ pending_count }}</strong> pending events awaiting processing.</p>
+                <a href="{{ url_for('list_raw_events') }}" class="btn btn-secondary">Review Pending Events</a>
+            </div>
+            {% endif %}
+
+            {% if recent_batches %}
+            <div class="batch-section">
+                <h3>Recent Import Batches</h3>
+                <ul>
+                    {% for batch in recent_batches %}
+                        <li>{{ batch }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
